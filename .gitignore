@@ -1,0 +1,22 @@
+# Python virtual environments
+venv/
+.venv/
+.venv-*/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Course material, notes, and local archives
+course_materials/
+archive/
+docs/
+
+# Local logs and temporary files
+*.log
+.streamlit/
