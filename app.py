@@ -5,8 +5,16 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
 
 
-api_key = os.getenv("CODEX_LEARNER_KEY") or os.getenv("OPENAI_API_KEY")
-api_base = os.getenv("OPENAI_API_BASE") or "https://aibe.mygreatlearning.com/openai/v1"
+great_learning_key = os.getenv("CODEX_LEARNER_KEY")
+openai_key = os.getenv("OPENAI_API_KEY")
+
+if great_learning_key:
+    # Great Learning learner keys must use the Great Learning proxy.
+    api_key = great_learning_key
+    api_base = "https://aibe.mygreatlearning.com/openai/v1"
+else:
+    api_key = openai_key
+    api_base = os.getenv("OPENAI_API_BASE") or "https://api.openai.com/v1"
 
 if not api_key:
     raise RuntimeError(
