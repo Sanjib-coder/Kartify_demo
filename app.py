@@ -5,10 +5,18 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
 
 
+api_key = os.getenv("CODEX_LEARNER_KEY") or os.getenv("OPENAI_API_KEY")
+api_base = os.getenv("OPENAI_API_BASE") or "https://aibe.mygreatlearning.com/openai/v1"
+
+if not api_key:
+    raise RuntimeError(
+        "Set CODEX_LEARNER_KEY (Great Learning) or OPENAI_API_KEY before starting the app."
+    )
+
 llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    api_key=os.environ["OPENAI_API_KEY"],
-    base_url=os.environ["OPENAI_API_BASE"],
+    model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+    api_key=api_key,
+    base_url=api_base,
 )
 st.set_page_config(page_title="Kartify Customer Support")
 st.title("Kartify Customer Support")
