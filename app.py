@@ -14,13 +14,13 @@ from rag import initialize_rag, search_documents
 api_key = os.getenv("CODEX_LEARNER_KEY")
 api_base = "https://aibe.mygreatlearning.com/openai/v1"
 
+print("CODEX_LEARNER_KEY configured:", bool(api_key))
+
 if not api_key:
     raise RuntimeError(
         "Set CODEX_LEARNER_KEY before starting the app. "
         "Direct OpenAI API access is disabled."
     )
-
-print("Great Learning API key configured:", bool(api_key))
 
 DB_PATH = Path(__file__).with_name("kartify.db")
 
