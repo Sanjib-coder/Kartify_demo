@@ -174,7 +174,11 @@ if prompt := st.chat_input("Ask your agent something..."):
         + f"\nSelected customer ID: {user_input or '[not provided]'}"
         + f"\nSelected order ID: {order_input or '[not provided]'}"
     )
-    response = agent.invoke({"messages": [("system", context), ("user", prompt)]})
+    messages = [
+        {"role": "system", "content": context},
+        *st.session_state.messages,
+    ]
+    response = agent.invoke({"messages": messages})
     reply = response["messages"][-1].content
 
     st.session_state.messages.append({"role": "assistant", "content": reply})
