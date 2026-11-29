@@ -20,6 +20,8 @@ if not api_key:
         "Direct OpenAI API access is disabled."
     )
 
+print("Great Learning API key configured:", bool(api_key))
+
 DB_PATH = Path(__file__).with_name("kartify.db")
 
 
