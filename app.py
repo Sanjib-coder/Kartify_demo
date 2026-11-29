@@ -14,7 +14,7 @@ from rag import initialize_rag, search_documents
 api_key = os.getenv("CODEX_LEARNER_KEY")
 api_base = "https://aibe.mygreatlearning.com/openai/v1"
 
-print("CODEX_LEARNER_KEY configured:", bool(api_key))
+print("CODEX_LEARNER_KEY configured:", bool(api_key), flush=True)
 
 if not api_key:
     raise RuntimeError(
