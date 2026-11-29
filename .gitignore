@@ -19,4 +19,5 @@ docs/
 
 # Local logs and temporary files
 *.log
+*.db.invalid
 .streamlit/

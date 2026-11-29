@@ -56,3 +56,18 @@ cd "C:\Users\dassa\GenAI_GreatLearning_JHU\projects\kartify_demo"
 .\venv\Scripts\Activate.ps1
 python -m streamlit run app.py
 ```
+
+## Agent operating playbook
+
+The agent is treated like a new support hire:
+
+1. **Problem framing** — Its job is to answer questions about existing orders.
+2. **Environment** — It can read the selected customer and order from the app and use one read-only order lookup tool. It cannot edit orders, issue refunds, or access unrelated records.
+3. **Architecture** — It confirms the IDs, looks up the order, checks the returned IDs, and then drafts a concise answer from the database.
+4. **Evaluation** — A reply is acceptable only when it is supported by the lookup result, answers the customer’s question, and clearly states missing information.
+5. **Guardrails** — It must not invent delivery, tracking, payment, refund, or account details, and must escalate requests outside order support.
+6. **Deployment** — Customers reach it through the Streamlit web application.
+7. **Monitoring** — Review sample conversations regularly for incorrect order details, hallucinations, missing escalation, and unclear wording.
+8. **Improvement** — Update the playbook, database fields, and evaluation examples when recurring issues are found; test the agent again before deployment.
+
+The current seed record is customer `C1010`, order `O76674`, a Coffee Maker order shipped by FedEx.
