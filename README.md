@@ -1,6 +1,6 @@
 # Kartify Customer Support
 
-A small Streamlit application using LangChain/LangGraph and an OpenAI-compatible API.
+A small Streamlit application using LangChain/LangGraph through the Great Learning API proxy.
 
 ## Run locally
 
@@ -8,7 +8,6 @@ From the project root in PowerShell:
 
 ```powershell
 $env:CODEX_LEARNER_KEY = "your-great-learning-key"
-$env:OPENAI_API_BASE = "https://aibe.mygreatlearning.com/openai/v1"
 $env:HTTP_PROXY = ""
 $env:HTTPS_PROXY = ""
 $env:ALL_PROXY = ""
@@ -17,6 +16,8 @@ $env:ALL_PROXY = ""
 ```
 
 The app opens at `http://127.0.0.1:8501`.
+
+The application intentionally supports only `CODEX_LEARNER_KEY` and the Great Learning API proxy. It does not fall back to the paid OpenAI API.
 
 ## Project layout
 
@@ -71,3 +72,14 @@ The agent is treated like a new support hire:
 8. **Improvement** — Update the playbook, database fields, and evaluation examples when recurring issues are found; test the agent again before deployment.
 
 The current seed record is customer `C1010`, order `O76674`, a Coffee Maker order shipped by FedEx.
+
+## Retrieval-Augmented Generation (RAG)
+
+Kartify uses two different retrieval paths:
+
+- `get_order_details` reads the selected customer’s live order from SQLite.
+- `search_kartify_policies` retrieves relevant delivery or return-policy text from the embedded `knowledge_documents` table.
+
+The RAG flow stores policy text and its embedding vector in SQLite. NumPy compares the question vector with the stored vectors using cosine similarity. The most relevant policy text is then provided to the language model as context. RAG is used for general policy questions; it is not used to guess order-specific details.
+
+The starter policy documents are created by `rag.py` when the app starts. Add new policy documents there, or replace this starter data with an approved document-ingestion process as the knowledge base grows.

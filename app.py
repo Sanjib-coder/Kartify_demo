@@ -7,21 +7,17 @@ from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
 
+from rag import initialize_rag, search_documents
 
-great_learning_key = os.getenv("CODEX_LEARNER_KEY")
-openai_key = os.getenv("OPENAI_API_KEY")
 
-if great_learning_key:
-    # Great Learning learner keys must use the Great Learning proxy.
-    api_key = great_learning_key
-    api_base = "https://aibe.mygreatlearning.com/openai/v1"
-else:
-    api_key = openai_key
-    api_base = os.getenv("OPENAI_API_BASE") or "https://api.openai.com/v1"
+# This project intentionally uses only the Great Learning proxy.
+api_key = os.getenv("CODEX_LEARNER_KEY")
+api_base = "https://aibe.mygreatlearning.com/openai/v1"
 
 if not api_key:
     raise RuntimeError(
-        "Set CODEX_LEARNER_KEY (Great Learning) or OPENAI_API_KEY before starting the app."
+        "Set CODEX_LEARNER_KEY before starting the app. "
+        "Direct OpenAI API access is disabled."
     )
 
 DB_PATH = Path(__file__).with_name("kartify.db")
@@ -75,6 +71,7 @@ def initialize_database():
 
 
 initialize_database()
+initialize_rag()
 
 SUPPORT_PLAYBOOK = """
 You are Kartify Customer Support, a careful order-support specialist.
@@ -87,9 +84,10 @@ Job:
 Routine:
 1. Confirm the selected customer ID and order ID.
 2. For an order question, call get_order_details before drafting a reply.
-3. Check that the returned customer and order IDs match the selected IDs.
-4. Answer using only the returned order data.
-5. If data is missing, the order is not found, or the request is outside order support, say so and recommend a human agent.
+3. For a general delivery or return-policy question, call search_kartify_policies.
+4. Check that retrieved order data matches the selected IDs.
+5. Answer using only the order lookup or retrieved policy context.
+6. If data is missing, the order is not found, or the request is outside order support, say so and recommend a human agent.
 
 Rules:
 - Never invent tracking, delivery, refund, payment, or account information.
@@ -151,10 +149,19 @@ def get_order_details(customer_id: str, order_id: str) -> str:
         f"returns allowed for {return_days_allowed} days, {return_condition}."
     )
 
+
+@tool
+def search_kartify_policies(question: str) -> str:
+    """Search delivery and return policies using retrieved context."""
+    return search_documents(question)
+
 st.title("Local LangGraph Agent")
 
 # Initialize the model and agent with the least access needed for order support.
-agent = create_react_agent(llm, tools=[get_order_details])
+agent = create_react_agent(
+    llm,
+    tools=[get_order_details, search_kartify_policies],
+)
 
 
 # Manage chat history

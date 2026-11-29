@@ -1,3 +1,5 @@
 streamlit
 langgraph
 langchain-openai
+# NumPy stores and compares document embedding vectors for local RAG retrieval.
+numpy
